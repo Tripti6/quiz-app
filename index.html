@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title> Quiz Application</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main class="quiz-wrapper">
+    <header class="quiz-header">
+      <h1> Quiz</h1>
+      <p>Test your skills and beat the timer</p>
+    </header>
+
+    <section class="quiz-card">
+      <div class="question-area">
+        <p id="quizQuestion">Click start to begin the quiz</p>
+        <div class="options-area" id="optionList"></div>
+      </div>
+
+      <div class="quiz-footer">
+        <button id="startQuizBtn" class="start-btn">Start Quiz</button>
+
+        <div class="time-box">
+          <span>Time Left:</span>
+          <strong id="timeRemaining">0</strong>s
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
