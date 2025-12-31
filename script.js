@@ -1,95 +1,105 @@
 
-const questionBank = [
+const quizStore = [
   {
-    quesText: "Which city serves as the capital of France?",
-    optionList: ["Madrid", "Paris", "Lisbon", "Vienna"],
-    correctOption: "Paris"
+    q: "Which device is mainly used to input text into a computer?",
+    a: ["Monitor", "Mouse", "Keyboard", "Printer"],
+    correct: 2
   },
   {
-    quesText: "Mars is commonly referred to as which planet?",
-    optionList: ["Gas Giant", "Blue Planet", "Red Planet", "Ice Planet"],
-    correctOption: "Red Planet"
+    q: "Which one is a web browser?",
+    a: ["Windows", "Linux", "Google Chrome", "Android"],
+    correct: 2
   },
   {
-    quesText: "Which symbol is used to represent Gold in chemistry?",
-    optionList: ["Fe", "Cu", "Au", "Ag"],
-    correctOption: "Au"
+    q: "Which language is primarily used for styling web pages?",
+    a: ["HTML", "Java", "CSS", "Python"],
+    correct: 2
+  },
+  {
+    q: "What does CPU stand for?",
+    a: [
+      "Central Processing Unit",
+      "Computer Power Unit",
+      "Central Program Utility",
+      "Control Processing User"
+    ],
+    correct: 0
   }
 ];
 
-// DOM Elements
-const startQuizBtn = document.querySelector("#startQuizBtn");
-const questionBox = document.querySelector("#quizQuestion");
-const optionsBox = document.querySelector("#optionList");
-const timerBox = document.querySelector("#timeRemaining");
+/* DOM Elements */
+const btnStart = document.querySelector("#startQuizBtn");
+const txtQuestion = document.querySelector("#quizQuestion");
+const boxOptions = document.querySelector("#optionList");
+const txtTimer = document.querySelector("#timeRemaining");
 
-// Quiz State
-let quesIndex = 0;
-let rightAnswers = 0;
-let totalTime = 30;
-let timerId;
+/* Quiz State */
+let index = 0;
+let score = 0;
+let secondsLeft = 30;
+let timerRef = null;
 
-// Start Quiz
-startQuizBtn.addEventListener("click", startQuiz);
+/* Start Event */
+btnStart.addEventListener("click", startQuiz);
 
+/* Start Quiz */
 function startQuiz() {
-  startQuizBtn.style.display = "none";
-  loadNextQuestion();
+  btnStart.style.display = "none";
+  loadQuestion();
   startTimer();
 }
 
-// Load Question
-function loadNextQuestion() {
-  const currentQ = questionBank[quesIndex];
-  questionBox.textContent = currentQ.quesText;
-  optionsBox.innerHTML = "";
+/* Load Question */
+function loadQuestion() {
+  boxOptions.innerHTML = "";
 
-  currentQ.optionList.forEach(opt => {
-    const btn = document.createElement("button");
-    btn.textContent = opt;
-    btn.addEventListener("click", () => checkUserAnswer(opt));
-    optionsBox.appendChild(btn);
+  const currentQ = quizStore[index];
+  txtQuestion.textContent = currentQ.q;
+
+  currentQ.a.forEach((optionText, optionIndex) => {
+    const optionBtn = document.createElement("button");
+    optionBtn.textContent = optionText;
+
+    optionBtn.addEventListener("click", () => checkAnswer(optionIndex));
+    boxOptions.appendChild(optionBtn);
   });
 }
 
-// Check Answer
-function checkUserAnswer(selectedOpt) {
-  if (selectedOpt === questionBank[quesIndex].correctOption) {
-    rightAnswers++;
+/* Check Answer */
+function checkAnswer(selectedIndex) {
+  if (selectedIndex === quizStore[index].correct) {
+    score++;
   }
 
-  quesIndex++;
+  index++;
 
-  quesIndex < questionBank.length
-    ? loadNextQuestion()
-    : endQuiz();
+  index < quizStore.length ? loadQuestion() : finishQuiz();
 }
 
-// Timer
+/* Timer */
 function startTimer() {
-  timerBox.textContent = totalTime;
+  txtTimer.textContent = secondsLeft;
 
-  timerId = setInterval(() => {
-    totalTime--;
-    timerBox.textContent = totalTime;
+  timerRef = setInterval(() => {
+    secondsLeft--;
+    txtTimer.textContent = secondsLeft;
 
-    if (totalTime <= 0) {
-      endQuiz();
+    if (secondsLeft <= 0) {
+      finishQuiz();
     }
   }, 1000);
 }
 
-// End Quiz
-function endQuiz() {
-  clearInterval(timerId);
+/* Finish Quiz */
+function finishQuiz() {
+  clearInterval(timerRef);
 
-  const scorePercent = Math.round(
-    (rightAnswers / questionBank.length) * 100
-  );
+  const percentage = Math.round((score / quizStore.length) * 100);
 
   document.querySelector(".question-area").innerHTML = `
-    <h2>Quiz Finished ✅</h2>
-    <p>Correct Answers: ${rightAnswers}</p>
-    <p>Your Score: ${scorePercent}%</p>
+    <h2>Quiz Completed 🎯</h2>
+    <p>Total Questions: ${quizStore.length}</p>
+    <p>Correct Answers: ${score}</p>
+    <p>Your Score: <strong>${percentage}%</strong></p>
   `;
 }
